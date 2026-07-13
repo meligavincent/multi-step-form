@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const STEPS = [
   {
@@ -128,7 +128,7 @@ function Sidebar({ currentStep }) {
 function StepHeader({ title, description }) {
   return (
     <header className="step-header">
-      <h1>{title}</h1>
+      <h1 tabIndex="-1">{title}</h1>
       <p>{description}</p>
     </header>
   );
@@ -309,6 +309,7 @@ function BillingToggle({ billing, onChange }) {
   return (
     <div className="billing-toggle" aria-label="Billing frequency">
       <button
+        id="billing-monthly-label"
         type="button"
         className={`billing-label ${!yearly ? "billing-label--active" : ""}`}
         onClick={() => onChange("monthly")}
@@ -321,13 +322,14 @@ function BillingToggle({ billing, onChange }) {
         className="switch"
         role="switch"
         aria-checked={yearly}
-        aria-label={`Yearly billing ${yearly ? "enabled" : "disabled"}`}
+        aria-labelledby="billing-monthly-label billing-yearly-label"
         onClick={() => onChange(yearly ? "monthly" : "yearly")}
       >
         <span className="switch-knob" />
       </button>
 
       <button
+        id="billing-yearly-label"
         type="button"
         className={`billing-label ${yearly ? "billing-label--active" : ""}`}
         onClick={() => onChange("yearly")}
@@ -584,7 +586,7 @@ function ThankYouStep() {
     <div className="thank-you">
       <ThankYouIcon />
 
-      <h1>Thank you!</h1>
+      <h1 tabIndex="-1">Thank you!</h1>
 
       <p>
         Thanks for confirming your subscription! We hope you have fun
@@ -633,8 +635,19 @@ export default function App() {
   const [billing, setBilling] = useState("monthly");
   const [selectedAddOns, setSelectedAddOns] =
     useState(INITIAL_ADD_ONS);
+  const wizardRef = useRef(null);
+  const previousStepRef = useRef(currentStep);
 
   const isComplete = currentStep === 5;
+
+  useEffect(() => {
+    if (previousStepRef.current === currentStep) {
+      return;
+    }
+
+    previousStepRef.current = currentStep;
+    wizardRef.current?.querySelector("h1")?.focus();
+  }, [currentStep]);
 
   const stepContent = (() => {
     switch (currentStep) {
@@ -730,6 +743,11 @@ export default function App() {
 
     setErrors(nextErrors);
 
+    const firstInvalidField = Object.keys(nextErrors)[0];
+    if (firstInvalidField) {
+      document.getElementById(firstInvalidField)?.focus();
+    }
+
     return Object.keys(nextErrors).length === 0;
   }
 
@@ -757,7 +775,7 @@ export default function App() {
       <style>{styles}</style>
 
       <div className={`app ${isComplete ? "app--complete" : ""}`}>
-        <main className="wizard-shell">
+        <main ref={wizardRef} className="wizard-shell">
           <Sidebar currentStep={currentStep} />
 
           {isComplete ? (
@@ -1088,6 +1106,10 @@ const styles = `
     line-height: 1.2;
     font-weight: 700;
     letter-spacing: -0.7px;
+  }
+
+  .step-header h1:focus {
+    outline: none;
   }
 
   .step-header p {
