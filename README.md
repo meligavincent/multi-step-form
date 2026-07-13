@@ -36,6 +36,7 @@ The experience is implemented as a single React application with five UI states.
 - Locally hosted Ubuntu font files
 - Vite for development and production builds
 - ESLint with React Hooks and Fast Refresh rules
+- Vitest and Testing Library for interaction-focused regression tests
 
 No UI framework, router, CSS-in-JS package, or external font CDN is used.
 
@@ -83,12 +84,13 @@ Vite prints the local development URL in the terminal.
 ## Quality checks
 
 ```bash
+npm test
 npm run lint
 npm run build
 npm run preview
 ```
 
-`npm run build` creates the optimized production bundle in `dist/`. The relative Vite base keeps generated assets valid when the bundle is served from the GitHub Pages repository subpath.
+The test suite covers validation feedback, focus management, step navigation, billing changes, derived totals, and final confirmation. `npm run build` creates the optimized production bundle in `dist/`. The relative Vite base keeps generated assets valid when the bundle is served from the GitHub Pages repository subpath.
 
 ## What I learned
 
